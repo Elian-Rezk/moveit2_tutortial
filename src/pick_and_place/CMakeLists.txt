@@ -9,6 +9,12 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(moveit_ros_planning_interface REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(moveit_visual_tools REQUIRED)
+find_package(moveit_core REQUIRED)
+find_package(tf2 REQUIRED)
+find_package(tf2_geometry_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(nlohmann_json REQUIRED)
 
 add_executable(pick_and_place src/pick_and_place.cpp)
 target_include_directories(pick_and_place PUBLIC
@@ -19,10 +25,33 @@ ament_target_dependencies(
   pick_and_place
   "moveit_ros_planning_interface"
   "rclcpp"
+  "moveit_visual_tools"
+  "moveit_core"
+  "geometry_msgs"
+  "tf2"
+  "tf2_geometry_msgs"
+  "nlohmann_json"
 )
 
-install(TARGETS pick_and_place
+# Add the example executable
+add_executable(json_reading_examples src/json_reading_examples.cpp)
+target_include_directories(json_reading_examples PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>)
+target_compile_features(json_reading_examples PUBLIC c_std_99 cxx_std_17)
+ament_target_dependencies(
+  json_reading_examples
+  "rclcpp"
+  "geometry_msgs"
+  "tf2"
+  "tf2_geometry_msgs"
+  "nlohmann_json"
+)
+
+install(TARGETS pick_and_place json_reading_examples
   DESTINATION lib/${PROJECT_NAME})
+
+install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
